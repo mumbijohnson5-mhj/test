@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8ef">
+<title>Smoothe Save — Find Your Blend</title>
+<style>
+:root{
+ --cream:#fff8ef;--paper:#fffdf9;--pink:#f4c7c6;--peach:#f6b68e;--yellow:#f6e39b;
+ --green:#c3d1a5;--berry:#92536c;--ink:#332b2b;--muted:#796d69;--line:#eadfd5;
+ --shadow:0 18px 55px rgba(91,59,48,.10);--radius:25px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:ui-rounded,"Avenir Next",Avenir,system-ui,-apple-system,sans-serif}
+button{font:inherit;cursor:pointer}
+.topbar{height:76px;padding:0 clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(150,110,90,.12);background:rgba(255,248,239,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.logo{font-size:23px;font-weight:950;letter-spacing:-1.3px}.logo span{color:var(--berry)}
+.logo small{display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:-2px}
+.nav{display:flex;gap:9px}.nav button{border:0;background:transparent;color:var(--muted);padding:10px 15px;border-radius:30px;font-weight:750}.nav button.active,.nav button:hover{background:#f3e8df;color:var(--ink)}
+main{max-width:1120px;margin:auto;padding:34px 22px 70px}
+.view{display:none}.view.active{display:block}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:35px;align-items:center;min-height:570px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#f8e8df;padding:9px 14px;border-radius:30px;color:var(--berry);font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(48px,7vw,82px);line-height:.98;letter-spacing:-5px;margin:22px 0 18px;font-weight:950}
+h1 em{font-style:normal;color:var(--berry)}
+.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:480px}
+.primary,.secondary{border:0;border-radius:999px;padding:15px 23px;font-weight:850;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.primary{background:var(--berry);color:white;box-shadow:0 8px 20px rgba(146,83,108,.22)}.primary:hover{transform:translateY(-2px);background:#7e435b}
+.secondary{background:#f4e9df;color:var(--ink)}.secondary:hover{background:#edddd1}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-art{position:relative;min-height:450px;border-radius:38px;background:linear-gradient(145deg,#f7d6cc,#f6e6ae 58%,#d5dfbd);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.24)}
+.hero-art:before{width:270px;height:270px;top:-80px;right:-65px}.hero-art:after{width:180px;height:180px;bottom:-65px;left:-35px}
+.big-cup{width:220px;height:290px;position:relative;z-index:1;transform:rotate(-7deg);filter:drop-shadow(0 22px 18px rgba(86,49,43,.2))}
+.cup-lid{height:22px;background:#fff8ec;border-radius:13px 13px 5px 5px;width:100%;border:4px solid rgba(255,255,255,.8)}
+.cup-body{height:255px;margin:0 12px;background:linear-gradient(160deg,#f5a3a2,#e96f83 65%,#c95478);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);border-radius:10px 10px 35px 35px;display:flex;align-items:center;justify-content:center;color:#fff8ef;text-align:center}
+.cup-body strong{font-size:28px;line-height:1;letter-spacing:-1px;transform:rotate(2deg)}.cup-body small{display:block;font-size:9px;letter-spacing:3px;margin-top:9px}
+.fruit{position:absolute;font-size:58px;z-index:2;filter:drop-shadow(0 8px 8px rgba(80,50,30,.12))}.f1{left:12%;top:17%;transform:rotate(-15deg)}.f2{right:12%;bottom:17%;transform:rotate(15deg)}.f3{right:18%;top:12%;font-size:38px}
+.sticker{position:absolute;z-index:3;bottom:34px;left:30px;background:#fffaf2;padding:13px 17px;border-radius:18px;transform:rotate(-7deg);font-weight:900;font-size:13px;box-shadow:var(--shadow)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:10px 0 25px}.section-head h2{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin:10px 0 5px}.section-head p{color:var(--muted);margin:0;line-height:1.5}
+.quiz-wrap{max-width:760px;margin:20px auto;background:var(--paper);border:1px solid var(--line);border-radius:32px;padding:clamp(22px,5vw,46px);box-shadow:var(--shadow)}
+.progress-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.6px}
+.progress{height:8px;background:#f1e8df;border-radius:20px;margin:13px 0 35px;overflow:hidden}.progress span{height:100%;display:block;background:var(--berry);border-radius:20px;transition:width .3s}
+.q-kicker{color:var(--berry);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.question{font-size:clamp(29px,5vw,43px);letter-spacing:-1.8px;line-height:1.08;margin:12px 0 9px}.q-sub{color:var(--muted);margin:0 0 25px;line-height:1.5}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.option{border:1.5px solid var(--line);background:#fffdf9;border-radius:17px;padding:16px;text-align:left;font-weight:780;color:var(--ink);min-height:60px;display:flex;align-items:center;gap:11px;transition:.16s}
+.option:hover{border-color:#d49eaa;transform:translateY(-1px)}.option.selected{background:#f8e7e7;border-color:var(--berry);box-shadow:inset 0 0 0 1px var(--berry)}
+.option .symbol{font-size:22px}.option .check{margin-left:auto;color:var(--berry);font-weight:950}
+.quiz-controls{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.quiz-controls button{min-width:120px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.5}
+.result-intro{text-align:center;margin:30px 0 28px}.result-intro h2{font-size:clamp(36px,6vw,58px);letter-spacing:-2.5px;margin:10px 0}.result-intro p{color:var(--muted)}
+.results-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:18px;align-items:stretch}
+.product-card{background:var(--paper);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+.product-visual{height:230px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(140deg,#f6d4cf,#f8e6ae)}
+.product-visual.green{background:linear-gradient(140deg,#dbe5c9,#f6e7bd)}.product-visual.purple{background:linear-gradient(140deg,#e6d1df,#f8d5cb)}.product-visual.yellow{background:linear-gradient(140deg,#f8e6a9,#f5c49d)}
+.product-emoji{font-size:100px;filter:drop-shadow(0 15px 10px rgba(80,50,30,.13));transform:rotate(-8deg)}
+.match-pill{position:absolute;top:17px;left:17px;background:#fffaf2;border-radius:30px;padding:9px 13px;font-size:11px;font-weight:950;color:var(--berry)}
+.product-info{padding:23px}.product-info h3{font-size:29px;letter-spacing:-1px;margin:6px 0}.product-info p{color:var(--muted);line-height:1.55;margin:9px 0}
+.ingredients{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.ingredient{font-size:11px;font-weight:750;background:#f4eee7;border-radius:30px;padding:7px 10px}
+.product-meta{display:flex;justify-content:space-between;align-items:center;margin:15px 0 18px;font-weight:850}.price{color:var(--berry)}
+.alt-card{display:flex;flex-direction:column}.alt-card .product-visual{height:165px}.alt-card .product-emoji{font-size:76px}.alt-card .product-info{display:flex;flex-direction:column;flex:1}.alt-card .product-info .secondary{margin-top:auto}
+.result-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0}
+.empty-state{padding:35px;text-align:center;background:#fffdf9;border:1px solid var(--line);border-radius:25px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.menu-card{background:var(--paper);border:1px solid var(--line);border-radius:23px;overflow:hidden}
+.menu-card .product-visual{height:150px}.menu-card .product-emoji{font-size:70px}
+.menu-card .product-info{padding:17px}.menu-card h3{font-size:21px}.menu-card p{font-size:13px}
+.tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--berry);font-weight:900}
+.footer{border-top:1px solid var(--line);padding:25px 22px;text-align:center;color:var(--muted);font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(45,32,33,.45);z-index:30;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
+.modal{max-width:580px;width:100%;max-height:85vh;overflow:auto;background:var(--paper);border-radius:25px;padding:25px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 8px}.modal p{color:var(--muted);line-height:1.55}.modal textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:14px;padding:13px;font:12px/1.5 ui-monospace,monospace;background:#fffaf5;color:var(--ink)}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:white;padding:12px 18px;border-radius:30px;font-size:13px;z-index:40;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:20px;padding:25px 0}.hero-art{min-height:330px}.big-cup{transform:scale(.8) rotate(-7deg)}.hero h1{letter-spacing:-3px}.results-grid{grid-template-columns:1fr}.menu-grid{grid-template-columns:repeat(2,1fr)}.nav button{padding:9px 10px;font-size:12px}.topbar{height:66px;padding:0 15px}}
+@media(max-width:480px){main{padding:22px 14px 55px}.logo{font-size:19px}.logo small{font-size:8px}.nav{gap:0}.nav button{padding:8px;font-size:11px}.options{grid-template-columns:1fr}.menu-grid{grid-template-columns:1fr 1fr}.menu-card .product-info{padding:12px}.menu-card h3{font-size:17px}.menu-card .product-visual{height:120px}.menu-card .product-emoji{font-size:58px}.quiz-controls button{min-width:0;flex:1}.product-visual{height:190px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="logo">smoothe<span>save.</span><small>find your blend</small></div>
+ <nav class="nav" aria-label="Main navigation">
+  <button class="active" data-view="home">Home</button>
+  <button data-view="menu">The Menu</button>
+ </nav>
+</header>
+<main>
+<section id="home" class="view active">
+ <div class="hero">
+  <div>
+   <span class="eyebrow">✦ your smoothie sidekick</span>
+   <h1>Your next<br>favorite blend<br>is <em>waiting.</em></h1>
+   <p class="lede">A few quick questions. A little flavor inspiration. One very good smoothie recommendation. Let's find your match.</p>
+   <div class="hero-actions">
+    <button class="primary" id="startBtn">Find My Smoothie <span>→</span></button>
+    <button class="secondary" data-go="menu">Browse the menu</button>
+   </div>
+   <p class="note">No overthinking required. Just answer what sounds good today.</p>
+  </div>
+  <div class="hero-art" aria-label="Illustration of a strawberry smoothie">
+   <span class="fruit f1">🍓</span><span class="fruit f2">🥭</span><span class="fruit f3">🍊</span>
+   <div class="big-cup"><div class="cup-lid"></div><div class="cup-body"><div><strong>GOOD<br>MOOD</strong><small>SMOOTHE</small></div></div></div>
+   <div class="sticker">a little sip of joy ✷</div>
+  </div>
+ </div>
+</section>
+
+<section id="quiz" class="view">
+ <div class="quiz-wrap">
+  <div class="progress-top"><span id="stepLabel">QUESTION 1 OF 7</span><span id="stepPercent">14%</span></div>
+  <div class="progress"><span id="progressBar" style="width:14%"></span></div>
+  <div id="questionArea"></div>
+  <div class="quiz-controls">
+   <button class="secondary" id="backBtn">← Back</button>
+   <button class="primary" id="nextBtn">Next →</button>
+  </div>
+  <p class="note">Your answers are used only to find a match in this demo. Ingredient exclusions are treated as must-avoid filters.</p>
+ </div>
+</section>
+
+<section id="results" class="view">
+ <div class="result-intro">
+  <span class="eyebrow">✦ your blend is calling</span>
+  <h2>We found your blend!</h2>
+  <p>Based on what you're craving today, here's where we'd start.</p>
+ </div>
+ <div id="resultsContent"></div>
+ <div class="result-actions">
+  <button class="primary" id="retakeBtn">Retake the quiz ↻</button>
+  <button class="secondary" data-go="menu">Explore all smoothies</button>
+ </div>
+</section>
+
+<section id="menu" class="view">
+ <div class="section-head">
+  <div><span class="eyebrow">✦ something for every craving</span><h2>The Smoothe menu</h2><p>Meet the blends currently in our demo menu.</p></div>
+ </div>
+ <div id="menuGrid" class="menu-grid"></div>
+ <p class="note">Demo catalog: these sample products are placeholders, not a confirmed Smoothe menu. Use “Edit menu” below to replace them.</p>
+ <div style="margin-top:18px"><button class="secondary" id="editMenuBtn">✎ Edit menu data</button></div>
+</section>
+</main>
+<footer class="footer">Made with a little fruit, a little fun, and a lot of good taste. <br>Smoothe Save · Interactive concept prototype</footer>
+
+<div class="modal-backdrop" id="menuModal">
+ <div class="modal">
+  <h2>Edit your smoothie menu</h2>
+  <p>Replace the sample catalog with your real products. Keep the JSON format and fields. Changes are saved in this browser only.</p>
+  <textarea id="menuEditor" spellcheck="false"></textarea>
+  <div class="modal-actions"><button class="secondary" id="cancelEdit">Cancel</button><button class="primary" id="saveEdit">Save menu</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// DEMO MENU: replace these sample products with Smoothe's confirmed menu.
+// Each product needs: id, name, description, ingredients, flavors, texture,
+// sweetness, moods, priorities, emoji, color, price, orderUrl, available.
+const DEFAULT_MENU = [
+ {id:"berry-bloom",name:"Berry Bloom",description:"A bright, berry-forward blend for a naturally sweet, refreshing sip.",ingredients:["strawberry","blueberry","banana","almond milk"],flavors:["berry","fruity","creamy"],texture:"smooth",sweetness:"natural",moods:["pick-me-up","refreshing","sweet"],priorities:["flavor","refreshment","balanced"],emoji:"🍓",color:"pink",price:"TBD",orderUrl:"",available:true},
+ {id:"tropic-like-its-hot",name:"Tropic Like It's Hot",description:"A sunny tropical-inspired blend with a juicy fruit finish.",ingredients:["mango","pineapple","banana","coconut water"],flavors:["tropical","fruity"],texture:"light",sweetness:"high",moods:["refreshing","sweet"],priorities:["refreshment","flavor"],emoji:"🥭",color:"yellow",price:"TBD",orderUrl:"",available:true},
+ {id:"green-scene",name:"Green Scene",description:"A fresh, mellow blend for when you want something light and balanced.",ingredients:["spinach","pineapple","mango","coconut water"],flavors:["tropical","citrus","fruity"],texture:"light",sweetness:"low",moods:["pick-me-up","refreshing"],priorities:["refreshment","balanced"],emoji:"🥬",color:"green",price:"TBD",orderUrl:"",available:true},
+ {id:"peachy-keen",name:"Peachy Keen",description:"A soft, creamy fruit blend with an easygoing sweetness.",ingredients:["peach","strawberry","banana","oat milk"],flavors:["fruity","creamy","berry"],texture:"creamy",sweetness:"medium",moods:["sweet","satisfying"],priorities:["flavor","balanced"],emoji:"🍑",color:"pink",price:"TBD",orderUrl:"",available:true},
+ {id:"cocoa-cloud",name:"Cocoa Cloud",description:"A dessert-inspired blend for chocolate cravings and cozy moods.",ingredients:["cocoa","banana","peanut butter","oat milk"],flavors:["chocolate","creamy"],texture:"creamy",sweetness:"medium",moods:["sweet","satisfying"],priorities:["flavor","satisfying"],emoji:"🍫",color:"purple",price:"TBD",orderUrl:"",available:true},
+ {id:"citrus-sunrise",name:"Citrus Sunrise",description:"A lively, light blend with a bright citrus-and-fruit profile.",ingredients:["orange","pineapple","mango","coconut water"],flavors:["citrus","tropical","fruity"],texture:"light",sweetness:"high",moods:["pick-me-up","refreshing"],priorities:["refreshment","balanced"],emoji:"🍊",color:"yellow",price:"TBD",orderUrl:"",available:true}
+];
+let menu = structuredClone(DEFAULT_MENU);
+let answers = {};
+let step = 0;
+const questions = [
+ {key:"mood",title:"What's the vibe today?",sub:"Choose the feeling you're sipping toward.",type:"single",opts:[["pick-me-up","⚡","I need a pick-me-up"],["refreshing","🧊","Keep it light & refreshing"],["sweet","🍯","I'm craving something sweet"],["satisfying","🥣","I want something satisfying"]]},
+ {key:"flavor",title:"What flavors sound good?",sub:"Pick the flavor family that's calling your name.",type:"single",opts:[["tropical","🥭","Tropical"],["berry","🍓","Berry-forward"],["citrus","🍊","Citrusy"],["creamy","🥛","Creamy"],["chocolate","🍫","Chocolatey"]]},
+ {key:"fruit",title:"Pick your fruit mood.",sub:"Choose a fruit you'd be happy to taste. Or keep it open.",type:"single",dynamic:"fruits"},
+ {key:"texture",title:"What's your ideal texture?",sub:"Think about that first sip.",type:"single",opts:[["creamy","🥤","Thick & creamy"],["light","🫧","Smooth & light"],["any","✨","Somewhere in between"]]},
+ {key:"sweetness",title:"How sweet do you like it?",sub:"No wrong answers. This is your smoothie.",type:"single",opts:[["natural","🌿","Naturally sweet"],["medium","🍑","A little sweet"],["high","🍬","Very sweet"],["low","🍋","Not too sweet"]]},
+ {key:"avoid",title:"Anything you'd rather avoid?",sub:"Choose all that apply. This is optional, but we'll respect your picks.",type:"multi",dynamic:"ingredients"},
+ {key:"priority",title:"What's most important today?",sub:"Your final little nudge toward the right blend.",type:"single",opts:[["refreshment","💦","Refreshment"],["flavor","💗","Big flavor"],["satisfying","🥄","Something filling"],["balanced","🌈","A balanced combination"]]}
+];
+const $=s=>document.querySelector(s);
+function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="menu")renderMenu();}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+function startQuiz(){answers={};step=0;renderQuestion();showView("quiz")}
+function dynamicOptions(q){
+ if(q.dynamic==="fruits"){const fruits=[...new Set(menu.filter(p=>p.available).flatMap(p=>p.ingredients))].filter(x=>["strawberry","blueberry","banana","mango","pineapple","peach","orange"].includes(x));return [["any","✨","No preference"],...fruits.map(f=>[f,"🍍",f[0].toUpperCase()+f.slice(1)])]}
+ if(q.dynamic==="ingredients"){const ingredients=[...new Set(menu.filter(p=>p.available).flatMap(p=>p.ingredients))].sort();return [["none","💚","No restrictions"],...ingredients.map(i=>[i,"🚫",i[0].toUpperCase()+i.slice(1)])]}
+ return q.opts;
+}
+function renderQuestion(){
+ const q=questions[step],opts=dynamicOptions(q),selected=answers[q.key]??(q.type==="multi"?[]:"");
+ const pct=Math.round((step+1)/questions.length*100);
+ $("#stepLabel").textContent=`QUESTION ${step+1} OF ${questions.length}`;$("#stepPercent").textContent=pct+"%";$("#progressBar").style.width=pct+"%";
+ $("#questionArea").innerHTML=`<div class="q-kicker">Question ${step+1} · ${q.type==="multi"?"Choose any that apply":"Choose one"}</div><h2 class="question">${q.title}</h2><p class="q-sub">${q.sub}</p><div class="options">${opts.map(([val,icon,label])=>{const on=q.type==="multi"?selected.includes(val):selected===val;return `<button class="option ${on?"selected":""}" data-value="${escapeAttr(val)}"><span class="symbol">${icon}</span><span>${label}</span><span class="check">${on?"✓":""}</span></button>`}).join("")}</div>`;
+ $("#questionArea").querySelectorAll(".option").forEach(b=>b.addEventListener("click",()=>selectOption(q,b.dataset.value)));
+ $("#backBtn").disabled=step===0;$("#backBtn").style.opacity=step===0?".45":"1";
+ $("#nextBtn").textContent=step===questions.length-1?"Find My Smoothie ✨":"Next →";
+ $("#nextBtn").disabled=!hasAnswer(q);$("#nextBtn").style.opacity=hasAnswer(q)?"1":".45";
+}
+function escapeAttr(s){return String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")}
+function selectOption(q,val){
+ if(q.type==="multi"){
+  let a=answers[q.key]||[];
+  if(val==="none")a=["none"];else{a=a.filter(x=>x!=="none");a=a.includes(val)?a.filter(x=>x!==val):[...a,val]}
+  answers[q.key]=a;
+ }else answers[q.key]=val;
+ renderQuestion();
+}
+function hasAnswer(q){const a=answers[q.key];return q.key==="avoid"|| (q.type==="multi"?Array.isArray(a)&&a.length>0:!!a)}
+function scoreProduct(p){
+ let score=0,max=0;
+ const add=(hit,w)=>{max+=w;if(hit)score+=w};
+ add(p.flavors.includes(answers.flavor),30);
+ add(p.moods.includes(answers.mood),20);
+ add(answers.texture==="any"||p.texture===answers.texture,15);
+ add(p.sweetness===answers.sweetness || (answers.sweetness==="natural"&&p.sweetness==="low") || (answers.sweetness==="low"&&p.sweetness==="natural"),15);
+ const fruit=answers.fruit;
+ add(fruit==="any"||p.ingredients.includes(fruit),10);
+ add(p.priorities.includes(answers.priority),10);
+ return Math.round(max?score/max*100:0);
+}
+function getMatches(){
+ const avoid=(answers.avoid||[]).filter(x=>x!=="none");
+ const eligible=menu.filter(p=>p.available&&!p.ingredients.some(i=>avoid.includes(i)));
+ return eligible.map(p=>({...p,score:scoreProduct(p)})).sort((a,b)=>b.score-a.score);
+}
+function productCard(p,main){
+ const ingredients=p.ingredients.map(i=>`<span class="ingredient">${i}</span>`).join("");
+ const price=p.price&&p.price!=="TBD"?`<span class="price">${p.price}</span>`:`<span class="price">Ask in store</span>`;
+ const order=p.orderUrl?`<a class="primary" href="${escapeAttr(p.orderUrl)}" target="_blank" rel="noopener">Order this blend ↗</a>`:`<button class="primary" onclick="toast('Add Smoothe’s ordering link to this menu item to enable online ordering.')">How to order ↗</button>`;
+ return `<article class="product-card ${main?"":"alt-card"}"><div class="product-visual ${p.color||""}"><span class="match-pill">${main?"✦ YOUR TOP MATCH":"YOUR ALTERNATIVE"} · ${p.score}% match</span><span class="product-emoji">${p.emoji||"🥤"}</span></div><div class="product-info"><span class="tag">${main?"the one we'd start with":"another good option"}</span><h3>${p.name}</h3><p>${p.description}</p><div class="ingredients">${ingredients}</div><div class="product-meta"><span>What's inside</span>${price}</div>${order}</div></article>`;
+}
+function renderResults(){
+ const matches=getMatches(),el=$("#resultsContent");
+ if(!matches.length){el.innerHTML=`<div class="empty-state"><h3>Let's remix those preferences.</h3><p>We couldn't find a menu item that avoids every ingredient you selected. Try removing one or two exclusions to see more options.</p><button class="primary" onclick="startQuiz()">Adjust my answers</button></div>`;return}
+ const best=matches[0],alt=matches[1];
+ el.innerHTML=`<div class="results-grid">${productCard(best,true)}${alt?productCard(alt,false):`<div class="empty-state"><h3>One lovely match!</h3><p>We found one menu item that fits your ingredient preferences. Try changing an answer or an exclusion to see another option.</p></div>`}</div><p class="note" style="text-align:center">Match scores are prototype estimates based on your quiz answers, not nutritional or health assessments.</p>`;
+}
+function renderMenu(){
+ $("#menuGrid").innerHTML=menu.filter(p=>p.available).map(p=>`<article class="menu-card"><div class="product-visual ${p.color||""}"><span class="product-emoji">${p.emoji||"🥤"}</span></div><div class="product-info"><span class="tag">smoothe favorite · demo</span><h3>${p.name}</h3><p>${p.description}</p><div class="ingredients">${p.ingredients.map(i=>`<span class="ingredient">${i}</span>`).join("")}</div><div class="product-meta"><span class="price">${p.price==="TBD"?"Ask in store":p.price}</span></div></div></article>`).join("")||`<div class="empty-state">No available menu items yet. Add products using Edit menu data.</div>`;
+}
+function openEditor(){$("#menuEditor").value=JSON.stringify(menu,null,2);$("#menuModal").classList.add("show")}
+$("#startBtn").addEventListener("click",startQuiz);
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));
+$("#nextBtn").addEventListener("click",()=>{if(!hasAnswer(questions[step]))return;if(step<questions.length-1){step++;renderQuestion()}else{renderResults();showView("results")}});
+$("#backBtn").addEventListener("click",()=>{if(step>0){step--;renderQuestion()}else showView("home")});
+$("#retakeBtn").addEventListener("click",startQuiz);
+$("#editMenuBtn").addEventListener("click",openEditor);
+$("#cancelEdit").addEventListener("click",()=>$("#menuModal").classList.remove("show"));
+$("#saveEdit").addEventListener("click",()=>{try{const parsed=JSON.parse($("#menuEditor").value);if(!Array.isArray(parsed)||parsed.some(p=>!p.id||!p.name||!Array.isArray(p.ingredients)||!Array.isArray(p.flavors)))throw new Error("Each product needs an id, name, ingredients array, and flavors array.");menu=parsed;$("#menuModal").classList.remove("show");renderMenu();toast("Menu updated in this browser!")}catch(e){toast("Please check your menu JSON: "+e.message)}});
+$("#menuModal").addEventListener("click",e=>{if(e.target.id==="menuModal")$("#menuModal").classList.remove("show")});
+renderMenu();
+</script>
+</body>
+</html>
